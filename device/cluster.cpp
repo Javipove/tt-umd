@@ -237,7 +237,7 @@ void Cluster::create_device(
             logical_device_id,
             pci_device->get_device_num(),
             pci_device->get_device_num(),
-            pci_device->revision_id);
+            pci_device->get_pci_revision());
 
         // TODO: This will be moved to a dedicated Locking class.
         initialize_interprocess_mutexes(logical_device_id, clean_system_resources);
@@ -1137,7 +1137,8 @@ void Cluster::write_device_memory(
         target.y,
         address,
         size_in_bytes,
-        small_access);
+	//small_access
+	"small_access");
 
     if (get_tlb_manager(target.chip)->is_tlb_mapped({target.x, target.y}, address, size_in_bytes)) {
         tlb_configuration tlb_description = get_tlb_manager(target.chip)->get_tlb_configuration({target.x, target.y});
@@ -1185,7 +1186,7 @@ void Cluster::read_device_memory(
     TTDevice* dev = get_tt_device(target.chip);
     uint8_t* buffer_addr = static_cast<uint8_t*>(mem_ptr);
 
-    log_debug(LogSiliconDriver, "  tlb_index: {}, tlb_data.has_value(): {}", tlb_index, tlb_data.has_value());
+    log_debug(LogSiliconDriver, "  tlb_index: {}, tlb_data.has_value(): {}", "tlb_index", "tlb_data.has_value()");
 
     if (get_tlb_manager(target.chip)->is_tlb_mapped({target.x, target.y}, address, size_in_bytes)) {
         tlb_configuration tlb_description = get_tlb_manager(target.chip)->get_tlb_configuration({target.x, target.y});

@@ -25,8 +25,9 @@ void TLBManager::configure_tlb(
     log_debug(
         LogSiliconDriver,
         "Configuring TLB for chip: {} core: {} tlb_index: {} address: {} ordering: {}",
-        logical_device_id,
-        core.str(),
+   //     logical_device_id,  This breaks compilation for the debug
+   	"logical_device_id",
+	core.str(),
         tlb_index,
         address,
         ordering);

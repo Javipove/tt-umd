@@ -518,8 +518,8 @@ void tt_ClusterDescriptor::load_ethernet_connections_from_connectivity_descripto
                 "\tchip: {}, chan: {}  <-->  chip: {}, chan: {}",
                 chip,
                 chan,
-                chip_and_chan.x,
-                chip_and_chan.y);
+                "chip_and_chan.x",
+                "chip_and_chan.y");
         }
     }
 
