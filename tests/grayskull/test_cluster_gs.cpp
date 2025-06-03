@@ -4,6 +4,9 @@
 
 #include <thread>
 
+#include <iostream>
+#include <fstream>
+
 #include "gtest/gtest.h"
 #include "l1_address_map.h"
 #include "tests/test_utils/device_test_utils.hpp"
@@ -528,7 +531,11 @@ TEST(SiliconDriverGS, SysmemTestWithPcie) {
     const auto PCIE = cluster.get_soc_descriptor(mmio_chip_id).get_cores(CoreType::PCIE).at(0);
     const size_t test_size_bytes = 0x4000;  // Arbitrarilly chosen, but small size so the test runs quickly.
 
-    // PCIe core is at (x=0, y=4) on Grayskull NOC0.
+   // const size_t test_size_bytes = 20000000;  //20Mb Arbitrarilly chosen, but small size so the test runs quickly.
+   //const size_t test_size_bytes = 0x1DCD6500;  // 500mb  Increased size to check with bigger sizes
+					   //
+					   //
+   // PCIe core is at (x=0, y=4) on Grayskull NOC0.
     ASSERT_EQ(PCIE.x, 0);
     ASSERT_EQ(PCIE.y, 4);
 
@@ -544,25 +551,75 @@ TEST(SiliconDriverGS, SysmemTestWithPcie) {
     std::vector<uint8_t> buffer(test_size_bytes, 0x0);
 
     // Step 1: Fill sysmem with random bytes.
+    std::cerr << "Step 1 Fill Sysmem with random bytes " << std::endl;
     test_utils::fill_with_random_bytes(sysmem, test_size_bytes);
 
     // Step 2: Read sysmem into buffer.
+    std::cerr << "Step 2 Read sysmem into buffer " << std::endl;
     cluster.read_from_device(&buffer[0], mmio_chip_id, PCIE, base_address, buffer.size(), "REG_TLB");
 
     // Step 3: Verify that buffer matches sysmem.
+    std::cerr << "Step 3 Verify that the buffer matches " << std::endl;
+  /*
+    std::cerr << "Buffer Value:" << std::endl;
+    std::ofstream myfile1 ("../buffer.txt");
+    if (myfile1.is_open())
+  {
+    std::cerr << "Writing Buffer to TXT" << std::endl;
+    for (const auto& val1 : buffer) myfile1 << static_cast<int>(val1) << std::endl;
+    myfile1.close();
+  }
+
+    //for (const auto& val1 : buffer) std::cout << static_cast<int>(val1) << " ";
+
+    std::cerr << "Sysmem Value" << std::endl;
+    std::ofstream myfile2 ("../sysmem.txt");
+    if (myfile2.is_open())
+  {
+    std::cerr << "Writing sysmem to TXT" << std::endl;
+    for (const auto& val2 : std::vector<uint8_t>(sysmem, sysmem + test_size_bytes)) myfile2 << static_cast<int>(val2) << std::endl;
+    myfile2.close();
+  }
+  */
     ASSERT_EQ(buffer, std::vector<uint8_t>(sysmem, sysmem + test_size_bytes));
 
     // Step 4: Fill buffer with random bytes.
+    std::cerr << "Step 4 Fill buffer with random bytes " << std::endl;
     test_utils::fill_with_random_bytes(&buffer[0], test_size_bytes);
 
     // Step 5: Write buffer into sysmem, overwriting what was there.
+    std::cerr << "Step 5 write buffer into system, overwithing it " << std::endl;
     cluster.write_to_device(&buffer[0], buffer.size(), mmio_chip_id, PCIE, base_address, "REG_TLB");
 
     // Step 5b: Read back sysmem into a throwaway buffer.  The intent is to
     // ensure the write has completed before we check sysmem against buffer.
+   /*
+    std::cerr << "Step 5b readbacj sysmem into random buffer " << std::endl;
     std::vector<uint8_t> throwaway(test_size_bytes, 0x0);
     cluster.read_from_device(&throwaway[0], mmio_chip_id, PCIE, base_address, throwaway.size(), "REG_TLB");
+    
+    std::cerr << "Buffer Value:" << std::endl;
+    std::ofstream myfile1 ("buffer.txt");
+    if (myfile1.is_open())
+  {  
+    std::cerr << "Writing Buffer to TXT" << std::endl;
+    for (const auto& val1 : buffer) myfile1 << static_cast<int>(val1) << " ";
+    myfile1.close();
+  }
 
+    //for (const auto& val1 : buffer) std::cout << static_cast<int>(val1) << " ";
+
+    std::cerr << "Sysmem Value" << std::endl;
+    std::ofstream myfile2 ("sysmem.txt");
+    if (myfile2.is_open())
+  {
+    std::cerr << "Writing sysmem to TXT" << std::endl;
+    for (const auto& val2 : std::vector<uint8_t>(sysmem, sysmem + test_size_bytes)) myfile2 << static_cast<int>(val2) << " ";
+    myfile2.close();
+  }
+  */
     // Step 6: Verify that sysmem matches buffer.
+    std::cerr << "Step 6 Verify sysmem matches buffer " << std::endl;
+    //EXPECT_EQ(buffer, std::vector<uint8_t>(sysmem, sysmem + test_size_bytes));
     ASSERT_EQ(buffer, std::vector<uint8_t>(sysmem, sysmem + test_size_bytes));
 }
